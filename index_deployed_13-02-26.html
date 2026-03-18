@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botmaker WebChat Core - JWT Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #007cba;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #005a8b;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #log {
+            background: #f9f9f9;
+            border: 1px solid #ccc;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+
+        .input-group {
+            margin: 10px 0;
+        }
+
+        label {
+            display: inline-block;
+            width: 150px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        input[type="text"] {
+            width: 200px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            resize: vertical;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .example-token {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 11px;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        nav {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        nav a {
+            margin-right: 15px;
+            padding: 10px 15px;
+            background: #007cba;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            background: #005a8b;
+        }
+
+        nav a.active {
+            background: #005a8b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <nav>
+            <a href="/" class="active">Home</a>
+            <a href="/test">Test</a>
+        </nav>
+
+        <h1>🤖 Botmaker WebChat Core - JWT Demo</h1>
+        <p>This demo shows how to use JWT tokens for secure webchat initialization using the browser-compatible jose
+            library.</p>
+
+        <div class="info">
+            <strong>📋 How to use:</strong>
+            <ol>
+                <li>Request your JWT access token from Botmaker by providing the Webchat ID or name you wish to host.
+                </li>
+                <li>Paste the token in the field below.</li>
+                <li>Click “Connect with Token” to initialize your Webchat.</li>
+            </ol>
+        </div>
+
+        <div class="demo-section">
+            <h3>JWT Token Authentication</h3>
+
+            <div class="input-group">
+                <label for="jwtToken">JWT Token:</label><br>
+                <textarea id="jwtToken" placeholder="Paste your JWT token here...">Put your JWT token here</textarea>
+            </div>
+
+            <button onclick="connectWithJWT()" id="connectBtn">Connect with Token</button>
+            <button onclick="disconnect()" id="disconnectBtn" disabled>Disconnect</button>
+
+            <div id="connectionStatus" class="status disconnected">
+                Disconnected
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>JWT Token Information</h3>
+            <div id="tokenInfo">
+                <p>No token loaded</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Message Testing</h3>
+            <div class="input-group">
+                <label for="messageText">Message:</label>
+                <input type="text" id="messageText" placeholder="Type your message..." value="Hello from JWT demo!">
+            </div>
+            <button onclick="sendMessage()" id="sendBtn" disabled>Send Message</button>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+
+        <div class="demo-section">
+            <h3>Location Testing</h3>
+            <div class="input-group">
+                <label for="latitude">Latitude:</label>
+                <input type="text" id="latitude" placeholder="Enter latitude (e.g., -34.6277674)" value="-34.6277674">
+            </div>
+            <div class="input-group">
+                <label for="longitude">Longitude:</label>
+                <input type="text" id="longitude" placeholder="Enter longitude (e.g., -58.6340158)" value="-58.6340158">
+            </div>
+            <button onclick="sendLocation()" id="sendLocationBtn" disabled>Send Location</button>
+        </div>
+
+        <div class="demo-section">
+            <h3>Media Upload (images, audio, video, files)</h3>
+            <div class="input-group">
+                <label for="mediaFileInput">Select file:</label>
+                <input type="file" id="mediaFileInput" accept="image/*,audio/*,video/*,*/*">
+            </div>
+            <div class="input-group">
+                <button onclick="uploadSelectedMedia()" id="sendMediaBtn" disabled>Upload & Send</button>
+                <span id="uploadProgressLabel" style="margin-left:10px"></span>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Variables Testing</h3>
+            <div style="margin-top: 20px;">
+                <h4>Set Variables</h4>
+                <div class="input-group">
+                    <label for="varKey">Variable Key:</label>
+                    <input type="text" id="varKey" placeholder="Enter variable key">
+                </div>
+                <div class="input-group">
+                    <label for="varValue">Variable Value:</label>
+                    <input type="text" id="varValue" placeholder="Enter variable value">
+                </div>
+                <button onclick="setBmVariable()" id="setBmVarBtn" disabled>Set Variable</button>
+            </div>
+            <div style="margin-top: 10px;">
+                <h4>Current Variables</h4>
+                <div id="currentVarsDisplay" class="info" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Activity Log</h3>
+            <div id="log"></div>
+        </div>
+
+        <div class="demo-section">
+            <h3>BM Info</h3>
+            <div>
+                <button onclick="getBmInfo()" id="getBmInfoBtn" disabled>Get BM Info</button>
+                <button onclick="hideBmInfo()" id="hideBmInfoBtn" disabled>Hide BM Info</button>
+                <div id="bmInfoDisplay" class="info" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>Requesting JWT Tokens</h3>
+            <div class="info">
+                <p><strong>Botmaker-issued access tokens:</strong></p>
+                <p>To obtain a valid token, please contact Botmaker and provide the <strong>Webchat ID or name</strong>
+                    you intend to host.</p>
+                <p>Our team will generate a secure JWT token containing all required parameters for your Webchat
+                    integration.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the bundled library standar -->
+    
+     <script 
+        integrity="8wYmjVdAiexoQvVRb5LcC7ROV0X5+UYen4PXYOo76BiuA5qVabVW9Thbw4jhUYwU" 
+        crossorigin="anonymous"
+        src="https://storage.googleapis.com/m-infra.appspot.com/public/botmaker/webchatcore/webchatcore-v1.5.js"
+    ></script>
+    <script>
+        let webChatCore = null;
+
+        function log(message) {
+            console.log(message);
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log').textContent = '';
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const sendBtn = document.getElementById('sendBtn');
+
+            if (connected) {
+                statusElement.textContent = 'Connected';
+                statusElement.className = 'status connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                sendBtn.disabled = false;
+            } else {
+                statusElement.textContent = 'Disconnected';
+                statusElement.className = 'status disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                sendBtn.disabled = true;
+            }
+        }
+
+        function displayTokenInfo(token) {
+            const tokenInfoElement = document.getElementById('tokenInfo');
+
+            try {
+                // Decode JWT manually for display (basic base64 decode)
+                const parts = token.split('.');
+                if (parts.length !== 3) {
+                    throw new Error('Invalid JWT format');
+                }
+
+                const payload = JSON.parse(atob(parts[1]));
+
+                tokenInfoElement.innerHTML = `
+                    <p><strong>Business ID:</strong> ${payload.businessId || 'N/A'}</p>
+                    <p><strong>WebChat ID:</strong> ${payload.webchatId || 'N/A'}</p>
+                    <p><strong>Stable:</strong> ${payload.stable || 'N/A'}</p>
+                    <p><strong>SG Temp:</strong> ${payload.sgtemp || 'N/A'}</p>
+                    <p><strong>WebChat Version:</strong> ${payload.webchatVersion || 'N/A'}</p>
+                    <p><strong>Issued At:</strong> ${payload.iat ? new Date(payload.iat * 1000).toLocaleString() : 'N/A'}</p>
+                    <p><strong>Expires At:</strong> ${payload.exp ? new Date(payload.exp * 1000).toLocaleString() : 'N/A'}</p>
+                `;
+            } catch (error) {
+                tokenInfoElement.innerHTML = `<p style="color: red;">Error decoding token: ${error.message}</p>`;
+            }
+        }
+
+        async function connectWithJWT() {
+            const token = document.getElementById('jwtToken').value.trim();
+
+            if (!token) {
+                log('❌ Please enter a JWT token');
+                return;
+            }
+
+            try {
+                log('🔐 Validating JWT token...');
+                displayTokenInfo(token);
+
+                log('🚀 Creating WebChat Core instance with JWT...');
+
+                // Use the new create method with webchatCoreToken
+                webChatCore = await BotmakerWebchatCore.createWithJWT({
+                    webchatCoreToken: token,
+                    initVars: {
+                        firstName: 'Nombre Usuario',
+                        lastName: 'Apellido Usuarios',
+                        //BAXid:'8779c8ad-8c9d-414b-b974-49b7571a670a',
+                        //Add this parameter userIdOnBusiness: "customerId" if you want to connect to an existing chat.
+                        //userIdOnBusiness: '1234' // 44d1b578-9743-4d82-9953-68692ebf40ca // AB6LMZEBR4PVLNBRF66D
+                    },
+                    onMessage: (message) => {
+                        log(`📥 Message received: ${JSON.stringify(message)}`);
+                    },
+                    onTextMessage: (message) => {
+                        log(`💬 Text message: ${message}`);
+                    },
+                    onVoiceMessage: (audiosUrls, renderingInfo) => {
+                        log(`🔊 Voice message received: ${audiosUrls.length} audio(s)`);
+                    },
+                    onError: (error) => {
+                        log(`❌ Error: ${error}`);
+                        updateConnectionStatus(false);
+                    },
+                    onConnection: (token, chatId, firstMessages) => {
+                        log('✅ Connected to WebChat! Token: ' + token.substring(0, 20) + '...');
+                        log(`✅ Customer: ${JSON.stringify(chatId)}`);
+                        log(`📥 First messages received: ${JSON.stringify(firstMessages)}`);
+                        updateConnectionStatus(true);
+                    },
+                    onDisconnection: () => {
+                        log('🔌 Disconnected from WebChat');
+                        updateConnectionStatus(false);
+                    },
+                    onClose: () => {
+                        log('🔒 WebChat connection closed');
+                        updateConnectionStatus(false);
+                    }
+                });
+
+                log('🎯 Initializing WebChat connection...');
+                await webChatCore.init();
+
+            } catch (error) {
+                log(`❌ Failed to connect: ${error.message}`);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function disconnect() {
+            if (webChatCore) {
+                log('🔌 Disconnecting...');
+                webChatCore.close();
+                webChatCore = null;
+                updateConnectionStatus(false);
+            }
+        }
+
+        function sendMessage() {
+            if (!webChatCore) {
+                log('❌ Not connected');
+                return;
+            }
+
+            const messageText = document.getElementById('messageText').value;
+            if (!messageText.trim()) {
+                log('❌ Please enter a message');
+                return;
+            }
+
+            try {
+                log(`📤 Sending message: ${messageText}`);
+                webChatCore.sendMessage(messageText);
+                document.getElementById('messageText').value = '';
+            } catch (error) {
+                log(`❌ Failed to send message: ${error.message}`);
+            }
+        }
+
+        function sendLocation() {
+            if (!webChatCore) {
+                log('❌ Not connected');
+                return;
+            }
+
+            const latitude = document.getElementById('latitude').value.trim();
+            const longitude = document.getElementById('longitude').value.trim();
+
+            if (!latitude) {
+                log('❌ Please enter a latitude');
+                return;
+            }
+
+            if (!longitude) {
+                log('❌ Please enter a longitude');
+                return;
+            }
+
+            try {
+                log(`📍 Sending location: Lat: ${latitude}, Long: ${longitude}`);
+                webChatCore.sendLocation(latitude, longitude);
+                document.getElementById('latitude').value = '';
+                document.getElementById('longitude').value = '';
+            } catch (error) {
+                log(`❌ Failed to send location: ${error.message}`);
+            }
+        }
+
+        // Upload selected media file and send it through webChatCore
+        async function uploadSelectedMedia() {
+            if (!webChatCore) {
+                log('❌ Not connected');
+                return;
+            }
+
+            const input = document.getElementById('mediaFileInput');
+            const file = input && input.files && input.files[0];
+            if (!file) {
+                log('❌ Please select a file to upload');
+                return;
+            }
+
+            const sendBtn = document.getElementById('sendMediaBtn');
+            const progressLabel = document.getElementById('uploadProgressLabel');
+            sendBtn.disabled = true;
+            progressLabel.textContent = 'Uploading... 0%';
+
+            try {
+                await webChatCore.sendMedia(
+                    file,
+                    (ev) => {
+                        if (ev.lengthComputable) {
+                            const pct = Math.round((ev.loaded / ev.total) * 100);
+                            progressLabel.textContent = `Uploading... ${pct}%`;
+                        }
+                    },
+                    (response) => {
+                        log(`✅ Upload complete: ${JSON.stringify(response)}`);
+                        progressLabel.textContent = 'Upload complete';
+                        // clear file input
+                        if (input) input.value = '';
+                        sendBtn.disabled = false;
+                    },
+                    (err) => {
+                        log(`❌ Upload error: ${err && err.message ? err.message : err}`);
+                        progressLabel.textContent = 'Upload failed';
+                        sendBtn.disabled = false;
+                    }
+                );
+            } catch (err) {
+                log(`❌ sendMedia failed: ${err && err.message ? err.message : err}`);
+                progressLabel.textContent = 'Upload failed';
+                sendBtn.disabled = false;
+            }
+        }
+
+        function getBmInfo() {
+            if (!webChatCore) {
+                log('❌ Not connected');
+                return;
+            }
+
+            try {
+                const info = webChatCore.bmInfo();
+                log('ℹ️ Retrieved BM Info');
+
+                const bmInfoDisplay = document.getElementById('bmInfoDisplay');
+                bmInfoDisplay.innerHTML = `
+                    <h4>BM Info:</h4>
+                    <pre>${JSON.stringify(info, null, 2)}</pre>
+                `;
+                bmInfoDisplay.style.display = 'block';
+                document.getElementById('hideBmInfoBtn').disabled = false;
+            } catch (error) {
+                log(`❌ Failed to get BM Info: ${error.message}`);
+            }
+        }
+
+        function hideBmInfo() {
+            const bmInfoDisplay = document.getElementById('bmInfoDisplay');
+            bmInfoDisplay.style.display = 'none';
+            document.getElementById('hideBmInfoBtn').disabled = true;
+        }
+
+        function setBmVariable() {
+            if (!webChatCore) {
+                log('❌ Not connected');
+                return;
+            }
+
+            const key = document.getElementById('varKey').value.trim();
+            const value = document.getElementById('varValue').value.trim();
+
+            if (!key) {
+                log('❌ Please enter a variable key');
+                return;
+            }
+
+            try {
+                webChatCore.bmSetVariables({ [key]: value });
+                log(`✅ Set variable ${key}=${value}`);
+
+                // Update variables display
+                updateCurrentVarsDisplay();
+
+                // Clear inputs
+                document.getElementById('varKey').value = '';
+                document.getElementById('varValue').value = '';
+            } catch (error) {
+                log(`❌ Failed to set variable: ${error.message}`);
+            }
+        }
+
+        function updateCurrentVarsDisplay() {
+            if (!webChatCore) return;
+
+            const info = webChatCore.bmInfo();
+            const vars = info.botmaker?.initVars || {};
+
+            const currentVarsDisplay = document.getElementById('currentVarsDisplay');
+            currentVarsDisplay.innerHTML = `
+                <h4>Current Variables:</h4>
+                <pre>${JSON.stringify(vars, null, 2)}</pre>
+            `;
+            currentVarsDisplay.style.display = 'block';
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const sendBtn = document.getElementById('sendBtn');
+            const sendLocationBtn = document.getElementById('sendLocationBtn');
+            const getBmInfoBtn = document.getElementById('getBmInfoBtn');
+            const setBmVarBtn = document.getElementById('setBmVarBtn');
+
+            if (connected) {
+                statusElement.textContent = 'Connected';
+                statusElement.className = 'status connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                sendBtn.disabled = false;
+                sendLocationBtn.disabled = false;
+                const sendMediaBtn = document.getElementById('sendMediaBtn');
+                if (sendMediaBtn) sendMediaBtn.disabled = false;
+                getBmInfoBtn.disabled = false;
+                setBmVarBtn.disabled = false;
+                updateCurrentVarsDisplay();
+            } else {
+                statusElement.textContent = 'Disconnected';
+                statusElement.className = 'status disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                sendBtn.disabled = true;
+                sendLocationBtn.disabled = true;
+                const sendMediaBtn = document.getElementById('sendMediaBtn');
+                if (sendMediaBtn) sendMediaBtn.disabled = true;
+                getBmInfoBtn.disabled = true;
+                setBmVarBtn.disabled = true;
+                hideBmInfo();
+                document.getElementById('currentVarsDisplay').style.display = 'none';
+            }
+        }
+        
+        
+
+        // Handle Enter key in message input
+        document.getElementById('messageText').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Handle Enter key in location inputs
+        document.getElementById('latitude').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                document.getElementById('longitude').focus();
+            }
+        });
+
+        document.getElementById('longitude').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendLocation();
+            }
+        });
+
+        // Handle Enter key in variable inputs
+        document.getElementById('varKey').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                document.getElementById('varValue').focus();
+            }
+        });
+
+        document.getElementById('varValue').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                setBmVariable();
+            }
+        });
+
+        // Initial log message
+        log('🚀 JWT Demo loaded. Paste a JWT token and click Connect to start.');
+        log('💡 Tip: Request your access token from Botmaker support, providing your Webchat ID or name.');
+    </script>
+    <!-- START Botmaker Webchat  GCBAAAAAAA--> 
+     <!-- 
+    <script>
+        (function () {
+            let js = document.createElement('script');
+            js.type = 'text/javascript';
+            js.async = 1;
+            js.src = 'https://go.botmaker.com/rest/webchat/p/OX7TNDC421/init.js';
+            document.body.appendChild(js);
+        })();
+    </script>-->
+    
+</body>
+
+</html>

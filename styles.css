@@ -1,0 +1,633 @@
+/* ===== Reset & Base ===== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* ===== App Grid Layout ===== */
+.app {
+    display: grid;
+    grid-template-areas:
+        "header header"
+        "tools  log"
+        "footer footer";
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+}
+
+/* ===== Navigation ===== */
+nav {
+    display: flex;
+    gap: 8px;
+}
+
+nav a {
+    padding: 6px 14px;
+    background: #007cba;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+nav a:hover,
+nav a.active {
+    background: #005a8b;
+}
+
+/* ===== Connection Header Bar ===== */
+.connection-bar {
+    grid-area: header;
+    background: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.connection-bar__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.connection-bar__top h1 {
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.connection-bar__body {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.connection-bar__token {
+    flex: 1;
+}
+
+.connection-bar__token textarea {
+    width: 100%;
+    height: 72px;
+    padding: 8px 10px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Fira Code', monospace;
+    font-size: 12px;
+    resize: vertical;
+    background: #fafafa;
+    transition: border-color 0.2s;
+}
+
+.connection-bar__token textarea:focus {
+    outline: none;
+    border-color: #007cba;
+    box-shadow: 0 0 0 2px rgba(0, 124, 186, 0.15);
+}
+
+.connection-bar__controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* ===== Buttons ===== */
+button {
+    background: #007cba;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+
+button:hover {
+    background: #005a8b;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+button.btn-danger {
+    background: #dc3545;
+}
+
+button.btn-danger:hover {
+    background: #b02a37;
+}
+
+button.btn-secondary {
+    background: #6c757d;
+}
+
+button.btn-secondary:hover {
+    background: #565e64;
+}
+
+/* ===== Status Pill ===== */
+.status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status.connected {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status.disconnected {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* ===== Tools Panel ===== */
+.tools-panel {
+    grid-area: tools;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    height: 100%;
+    align-content: start;
+}
+
+/* ===== Tool Card ===== */
+.tool-card {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s;
+}
+
+.tool-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.tool-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tool-card .input-group {
+    margin-bottom: 8px;
+}
+
+.tool-card label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.tool-card input[type="text"],
+.tool-card input[type="file"] {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #d0d0d0;
+    border-radius: 5px;
+    font-size: 13px;
+    font-family: 'Consolas', 'Fira Code', monospace;
+    background: #fafafa;
+    transition: border-color 0.2s;
+}
+
+.tool-card input[type="text"]:focus {
+    outline: none;
+    border-color: #007cba;
+    box-shadow: 0 0 0 2px rgba(0, 124, 186, 0.15);
+}
+
+.tool-card input[type="file"] {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    padding: 5px;
+}
+
+.tool-card .btn-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.tool-card .upload-progress {
+    font-size: 12px;
+    color: #666;
+}
+
+/* Location card: two inputs side by side */
+.location-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* Collapsible tool cards (details inside grid) */
+details.tool-card {
+    padding: 0;
+}
+
+details.tool-card summary {
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s;
+}
+
+details.tool-card summary::-webkit-details-marker {
+    display: none;
+}
+
+details.tool-card summary::before {
+    content: "\25B6";
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 10px;
+    transition: transform 0.2s;
+}
+
+details.tool-card[open] summary::before {
+    transform: rotate(90deg);
+}
+
+details.tool-card summary:hover {
+    background: #f8f9fa;
+}
+
+details.tool-card .info-content {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-top: 1px solid #e0e0e0;
+}
+
+details.tool-card .info-content p {
+    margin-bottom: 6px;
+}
+
+details.tool-card .info-content pre {
+    background: #f5f5f5;
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+details.tool-card .info-content button {
+    margin: 4px 4px 8px 0;
+}
+
+/* Variables: current vars display */
+.tool-card .vars-display {
+    margin-top: 10px;
+    background: #f0f7ff;
+    border: 1px solid #bee5eb;
+    border-radius: 5px;
+    padding: 8px;
+    font-size: 12px;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.tool-card .vars-display h4 {
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.tool-card .vars-display pre {
+    margin: 0;
+    font-size: 11px;
+    white-space: pre-wrap;
+}
+
+/* ===== Activity Log Panel ===== */
+.log-panel {
+    grid-area: log;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #e0e0e0;
+    background: #1e1e2e;
+    min-height: 400px;
+}
+
+.log-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #16161e;
+    border-bottom: 1px solid #333;
+}
+
+.log-panel__header h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.log-panel__header button {
+    padding: 4px 12px;
+    font-size: 11px;
+    background: #444;
+    border-radius: 4px;
+}
+
+.log-panel__header button:hover {
+    background: #666;
+}
+
+#log {
+    flex: 1;
+    overflow-y: auto;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 12px 16px;
+    background: #1e1e2e;
+    color: #00e676;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Log entries */
+.log-entry {
+    margin-bottom: 2px;
+    line-height: 1.5;
+}
+
+/* JSON toggle button */
+.json-toggle {
+    display: inline-block;
+    background: #3a3a5c;
+    color: #80cbc4;
+    padding: 1px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    transition: background 0.2s;
+    vertical-align: middle;
+}
+
+.json-toggle:hover {
+    background: #4a4a7c;
+}
+
+/* Formatted JSON block */
+.json-block {
+    margin: 4px 0 8px 20px;
+    padding: 10px 14px;
+    background: #141422;
+    border-left: 3px solid #4fc3f7;
+    border-radius: 0 4px 4px 0;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e0e0e0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* JSON syntax highlighting */
+.json-key {
+    color: #80cbc4;
+}
+
+.json-string {
+    color: #c3e88d;
+}
+
+.json-number {
+    color: #f78c6c;
+}
+
+.json-bool {
+    color: #c792ea;
+}
+
+.json-null {
+    color: #ff5370;
+}
+
+/* Scrollbar for log */
+#log::-webkit-scrollbar {
+    width: 8px;
+}
+
+#log::-webkit-scrollbar-track {
+    background: #16161e;
+}
+
+#log::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 4px;
+}
+
+#log::-webkit-scrollbar-thumb:hover {
+    background: #666;
+}
+
+/* ===== Secondary Info (Footer) ===== */
+.secondary-info {
+    grid-area: footer;
+    background: #ffffff;
+    border-top: 1px solid #e0e0e0;
+    padding: 12px 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.info-section {
+    flex: 1;
+    min-width: 250px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.info-section summary {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f8f9fa;
+    border-bottom: 1px solid transparent;
+    transition: background 0.2s;
+    list-style: none;
+}
+
+.info-section summary::-webkit-details-marker {
+    display: none;
+}
+
+.info-section summary::before {
+    content: "\25B6";
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 10px;
+    transition: transform 0.2s;
+}
+
+.info-section[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.info-section summary:hover {
+    background: #eef1f4;
+}
+
+.info-section[open] summary {
+    border-bottom-color: #e0e0e0;
+}
+
+.info-section .info-content {
+    padding: 12px 14px;
+    font-size: 13px;
+}
+
+.info-section .info-content p {
+    margin-bottom: 6px;
+}
+
+.info-section .info-content pre {
+    background: #f5f5f5;
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+.info-section .info-content .info {
+    background: #d1ecf1;
+    border: 1px solid #bee5eb;
+    color: #0c5460;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 8px 0;
+}
+
+.info-section .info-content button {
+    margin: 4px 4px 8px 0;
+}
+
+.info-section .info-content ol {
+    padding-left: 20px;
+    margin: 8px 0;
+}
+
+.info-section .info-content li {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+/* ===== Responsive ===== */
+
+/* Medium screens: tools go single column */
+@media (max-width: 1199px) {
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Small screens: everything stacks */
+@media (max-width: 859px) {
+    .app {
+        grid-template-areas:
+            "header"
+            "tools"
+            "log"
+            "footer";
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+        min-height: auto;
+    }
+
+    .connection-bar__body {
+        flex-direction: column;
+    }
+
+    .connection-bar__controls {
+        flex-wrap: wrap;
+    }
+
+    .tools-panel {
+        padding: 12px;
+    }
+
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .log-panel {
+        border-left: none;
+        border-top: 1px solid #e0e0e0;
+        min-height: auto;
+        max-height: 350px;
+    }
+
+    .secondary-info {
+        flex-direction: column;
+        padding: 12px;
+    }
+
+    .info-section {
+        min-width: auto;
+    }
+
+    .location-inputs {
+        grid-template-columns: 1fr;
+    }
+}
